@@ -29,17 +29,22 @@ jobs:
           version="$(jq -er '.version' release.json)"
           asset="$(jq -er '.asset' release.json)"
           expected_sha="$(jq -er '.sha256' release.json)"
+          linux_asset="$(jq -er '.linux_asset' release.json)"
+          linux_sha="$(jq -er '.linux_sha256' release.json)"
 
           [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           [[ "$version" == "${tag#v}" ]]
           [[ "$asset" == "CyberStreamPlayer.exe" ]]
+          [[ "$linux_asset" == "CyberStreamPlayer-linux-x64.tar.gz" ]]
           [[ "$GITHUB_REF_NAME" == "incoming/$tag" ]]
           [[ "$expected_sha" =~ ^[0-9a-f]{64}$ ]]
-          echo "$expected_sha  $asset" | sha256sum --check --strict -
+          [[ "$linux_sha" =~ ^[0-9a-f]{64}$ ]]
+          printf '%s  %s\n' "$expected_sha" "$asset" "$linux_sha" "$linux_asset" | sha256sum --check --strict -
+          [[ "$(tar -tzf "$linux_asset")" == "CyberStreamPlayer" ]]
 
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
-      - name: Publish release asset
+      - name: Publish release assets
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.release.outputs.tag }}
@@ -50,12 +55,19 @@ jobs:
             echo "Release $TAG already exists" >&2
             exit 1
           fi
+          cat > notes.md <<NOTES
+          CyberStream Player $TAG.
+
+          - **Windows:** download and run \`CyberStreamPlayer.exe\`. The client verifies this file before applying an update.
+          - **Linux preview** (64-bit Intel/AMD, Ubuntu 24.04 or later): extract \`CyberStreamPlayer-linux-x64.tar.gz\` and run \`CyberStreamPlayer\`. The Spotify audio bridge, media keys and automatic updates are Windows-only.
+          NOTES
           gh release create "$TAG" \
-            'CyberStreamPlayer.exe#CyberStreamPlayer.exe' \
+            CyberStreamPlayer.exe \
+            CyberStreamPlayer-linux-x64.tar.gz \
             --repo "$GITHUB_REPOSITORY" \
             --target master \
             --title "CyberStream Player $TAG" \
-            --notes "CyberStream Player $TAG. The client verifies this release asset before applying an update." \
+            --notes-file notes.md \
             --latest
 
       - name: Remove processed submission tag

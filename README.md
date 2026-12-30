@@ -1,8 +1,10 @@
 # CyberStream Player — Feature List
 
-**CyberStream is a Windows music player that brings together your own music, online music links, Twitch requests, and a customizable OBS overlay.** Use it purely for personal listening, or connect the streaming features when you need them.
+**CyberStream is a music player for Windows, with a Linux preview, that brings together your own music, online music links, Twitch requests, and a customizable OBS overlay.** Use it purely for personal listening, or connect the streaming features when you need them.
 
-[Download for Windows](https://github.com/digimbyte/CyberStream-Releases/releases/latest) · [What's new](https://github.com/digimbyte/CyberStream-Releases/releases)
+[Download for Windows or Linux](https://github.com/digimbyte/CyberStream-Releases/releases/latest) · [What's new](https://github.com/digimbyte/CyberStream-Releases/releases)
+
+**Linux preview:** for 64-bit Intel/AMD systems on Ubuntu 24.04 or later. Extract `CyberStreamPlayer-linux-x64.tar.gz` and run `CyberStreamPlayer`. Local files, YouTube, SoundCloud, Twitch, and the OBS overlay are supported; the Spotify audio bridge, media keys, and automatic app updates are Windows-only.
 
 ## 1. A unified music library
 
